@@ -1,0 +1,14 @@
+{
+  "budget_monthly_total": 50,
+  "aws_instance": {
+    "t3.micro": 7.59,
+    "t3.small": 15.18,
+    "m5.large": 60.74
+  },
+  "aws_db_instance": {
+    "db.t3.micro": 13.14,
+    "db.t3.small": 26.28,
+    "db.m5.large": 130.44,
+    "db.m5.2xlarge": 522.19
+  }
+}

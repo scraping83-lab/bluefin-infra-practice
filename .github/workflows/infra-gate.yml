@@ -1,0 +1,53 @@
+name: Infra gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  terraform:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+      - name: Format check
+        run: terraform -chdir=infra fmt -check
+      - name: Validate
+        run: |
+          terraform -chdir=infra init
+          terraform -chdir=infra validate
+
+  cost:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install python-hcl2==8.2.0
+      - name: Estimate the monthly cost
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -o pipefail
+          python scripts/estimate_cost.py --base "$BASE_SHA" | tee cost-report.md
+      - name: Summary
+        if: always()
+        run: cat cost-report.md >> "$GITHUB_STEP_SUMMARY"
+
+  tags:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install python-hcl2==8.2.0
+      - name: Tag compliance
+        run: python scripts/check_tags.py
