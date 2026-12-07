@@ -18,7 +18,6 @@ resource "aws_instance" "web" {
 
   tags = {
     Environment = "staging"
-    Owner       = "platform"
   }
 }
 
